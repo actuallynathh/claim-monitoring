@@ -87,7 +87,9 @@ svg text{fill:var(--mut);font-size:11px}
 <select id="ps"><option value="">Semua status klaim</option><option value="Sudah di Claim">Sudah di Claim</option><option value="Belum di Claim">Belum di Claim</option><option value="Perlu Review">Perlu Review</option></select>
 <select id="pt"><option value="">Semua status kontrak</option><option>Aktif</option><option>Expired</option><option>Belum mulai</option><option>Tidak ada data</option></select>
 <select id="pk"><option value="today">Status kontrak: acuan hari ini</option><option value="klaim">Status kontrak: acuan tanggal klaim</option></select>
-<input type="search" id="pq" placeholder="Cari nama / pempol / no. peserta"><button class="btn g" id="xp">Export Excel</button></div><div class="pg" id="ppg"></div><div class="card tw" id="ptab"></div><div class="pg" id="ppg2"></div></section>
+<input type="search" id="pq" placeholder="Cari nama / pempol / no. peserta">
+<button class="btn" id="xp" title="Export khusus peserta Aktif dengan status Belum di Claim &amp; Perlu Review">Export Excel (Aktif: Belum Claim &amp; Review)</button></div>
+<div class="pg" id="ppg"></div><div class="card tw" id="ptab"></div><div class="pg" id="ppg2"></div></section>
 
 <section class="sec" id="v-clm"><h1>Database Klaim</h1>
 <datalist id="dl_names"></datalist>
@@ -170,7 +172,6 @@ function mapRow(row){const hs=row.map(nn),m={},used=new Set();
  FK.forEach(f=>{if(m[f]!==undefined)return;const i=hs.findIndex((h,j)=>h&&!used.has(j)&&FIELDS[f].some(a=>a.length>4&&h.includes(a)));if(i>=0){m[f]=i;used.add(i)}});return m}
 function detect(aoa){let best=0,bm={},bi=0;aoa.slice(0,15).forEach((r,i)=>{const m=mapRow(r),n=Object.keys(m).length;if(n>best){best=n;bm=m;bi=i}});return{h:bi,map:bm}}
 function addSheets(kind,name,wb){
-  // Hapus sheet lama jika file dengan nama yang sama di-upload ulang (replace file)
   S[kind]=S[kind].filter(sh=>sh.file!==name);
   wb.SheetNames.forEach(sn=>{const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''});if(!aoa.length)return;const d=detect(aoa);S[kind].push({file:name,name:sn,aoa,h:d.h,map:d.map,use:!!(d.map.participant_name||d.map.participant_code)})});
 }
@@ -296,7 +297,8 @@ function claimStatus(v){
 function recs(kind){const out=[];S[kind].forEach(sh=>{if(sh.use===false)return;const m=sh.map,A=sh.aoa,hn0=sh.name.replace(/20\d\d/g,'').trim(),hn=kind==='m'&&!GEN.test(hn0)?hn0:'';
  for(let i=sh.h+1;i<A.length;i++){const r=A[i];if(!r.some(x=>String(x).trim()))continue;const g=f=>m[f]!==undefined?String(r[m[f]]==null?'':r[m[f]]).trim():'';
   const name=g('participant_name');if(!name)continue;const holder=g('policyholder_name')||hn,explicitYear=g('year');
-  const o={name,holder,nk:nn(name),hk:nn(holder),ts:stok(name),code:idn(g('participant_code')),policy:idn(g('policy_number')),dob:pd(g('birth_date')),nik:idk(g('identity_number')),cs:g('contract_start'),ce:g('contract_end'),s:pd(g('contract_start')),e:pd(g('contract_end')),sheet:sh.name,file:sh.file,row:i+1};
+  const rawDob=g('birth_date');
+  const o={name,holder,nk:nn(name),hk:nn(holder),ts:stok(name),code:idn(g('participant_code')),policy:idn(g('policy_number')),rawDob,dob:pd(rawDob),nik:idk(g('identity_number')),cs:g('contract_start'),ce:g('contract_end'),s:pd(g('contract_start')),e:pd(g('contract_end')),sheet:sh.name,file:sh.file,row:i+1};
   if(kind==='m'){o.year=sourceYear(sh,explicitYear);o.membershipYear=o.year}
   else{o.cdate=g('claim_date');o.d=pd(o.cdate);o.cno=idn(g('claim_number'));o.ctype=g('claim_type');o.rawStatus=g('claim_status');o.status=claimStatus(o.rawStatus);o.year=o.d!=null?String(new Date(o.d).getUTCFullYear()):(o.s!=null?String(new Date(o.s).getUTCFullYear()):sourceYear(sh,explicitYear))}
   out.push(o)}});return out}
@@ -407,7 +409,6 @@ function run(switchTab=true){const M=recs('m'),C=recs('c');
  if(switchTab)show('dash');
 }
 
-// --- AUTO-FILL FILTER DATABASE KLAIM ---
 function autoFillDbFilters(){
   if(!R)return;
   const names=[...new Set([...R.C.map(c=>c.name),...R.P.map(m=>m.name)].filter(Boolean))].sort();
@@ -448,7 +449,7 @@ function renderAll(){if(!R)return;const M=R.P,C=R.C,k=s=>M.filter(m=>m.kst===s).
    [k('Perlu Review'),'peserta: nama/pempol mirip atau pempol kosong (Perlu Review)','rv'],
    [C.filter(c=>c.st==='UNMATCHED').length,'baris database klaim tidak cocok ke peserta mana pun','nb'],
    [C.filter(c=>c.dup).length,'baris database klaim diduga duplikat','rv']
- ].map(([n,t,c])=>`<p><span class="b ${c}">${n}</span> ${t}</p>`).join('')+'<p class="note">Jika nama peserta &amp; pempol cocok di database klaim namun Start &amp; End kontrak berbeda dari file kepesertaan, status otomatis ditetapkan <b>Belum di Claim</b> dengan keterangan detail.</p>';
+ ].map(([n,t,c])=>`<p><span class="b ${c}">${n}</span> ${t}</p>`).join('')+'<p class="note">Export Excel pada tab Peserta otomatis hanya menyertakan peserta berstatus kontrak <b>Aktif</b> dengan status klaim <b>Belum di Claim</b> atau <b>Perlu Review</b>.</p>';
  const cys=[...new Set(C.map(c=>c.year).filter(Boolean))].sort();
  $('#matrix').innerHTML='<table class="hm"><tr><th>Tahun kepesertaan ↓ / Tahun klaim →</th>'+cys.map(y=>`<th>${y}</th>`).join('')+'<th>Total peserta</th></tr>'+ys.map(a=>{const ms=M.filter(m=>m.year===a);return `<tr><td><b>${a}</b></td>${cys.map(b=>`<td>${ms.filter(m=>m.validLinks.some(l=>l.c.year===b)).length||'·'}</td>`).join('')}<td>${ms.length}</td></tr>`}).join('')+'</table>';
  rp();rc()}
@@ -483,8 +484,27 @@ $('#cq_autofill').onclick=()=>{autoFillDbFilters();PG.cl.p=1;rc()};
 $('#cq_rst').onclick=()=>{['#cs','#cy','#cq_name','#cq_pol','#cq_start','#cq_end','#cq'].forEach(i=>$(i).value='');PG.cl.p=1;rc()};
 $('#sfile').onchange=$('#sst').onchange=$('#sq').oninput=()=>{PG.sh.p=1;renderSheets()};
 
-function xl(rows,name){if(!rows.length){alert('Tidak ada data untuk diexport.');return}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Data');try{XLSX.writeFile(wb,name)}catch(e){alert('Export hanya jalan jika file HTML dibuka langsung dari komputer.')}}
-$('#xp').onclick=()=>{const mode=$('#pk').value;xl(LP.map(m=>({Tahun_Kepesertaan:m.membershipYear||m.year,Nama_Peserta:m.name,Pemegang_Polis:m.holder,Start_Kontrak:m.s!=null?fd(m.s):m.cs,End_Kontrak:m.e!=null?fd(m.e):m.ce,Status_Kontrak:cstat(m,mode),Status_Klaim:m.kst,Jumlah_Cocok:m.validLinks.length,Tanggal_Klaim:m.tg,Keterangan:m.note,No_Peserta:m.code,Polis:m.policy,File:m.file,Sheet:m.sheet,Baris:m.row})),'peserta_kht.xlsx')};
+function xl(rows,name){if(!rows.length){alert('Tidak ada data yang memenuhi kriteria export (Status Kontrak Aktif & Belum di Claim / Perlu Review).');return}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Data');try{XLSX.writeFile(wb,name)}catch(e){alert('Export hanya jalan jika file HTML dibuka langsung dari browser.')}}
+
+// EXPORT PESERTA: Hanya Kontrak Aktif + Status Klaim (Belum di Claim / Perlu Review) dengan format kolom standar
+$('#xp').onclick=()=>{
+  const mode=$('#pk').value;
+  const eligible=LP.filter(m=>{
+    const isAktif=cstat(m,mode)==='Aktif';
+    const isTargetClaim=m.kst==='Belum di Claim'||m.kst==='Perlu Review';
+    return isAktif&&isTargetClaim;
+  });
+  xl(eligible.map(m=>({
+    'Policy No': m.policy || '',
+    'Company Name': m.holder || '',
+    'Participant No': m.code || '',
+    'Participant Name': m.name || '',
+    'Date of Birth': m.dob!=null ? fd(m.dob) : (m.rawDob || ''),
+    'Start Contract': m.s!=null ? fd(m.s) : (m.cs || ''),
+    'End Contract': m.e!=null ? fd(m.e) : (m.ce || '')
+  })),'peserta_kht_belum_claim.xlsx');
+};
+
 $('#xc').onclick=()=>xl(LC.map(c=>({No_Klaim:c.cno,Nama_Peserta:c.name,Pemegang_Polis:c.holder,Start_Kontrak:c.s!=null?fd(c.s):c.cs,End_Kontrak:c.e!=null?fd(c.e):c.ce,Tanggal_Klaim:c.d!=null?fd(c.d):c.cdate,Jenis:c.ctype,Status_Sumber:c.rawStatus,Evaluasi_Sistem:c.evaluation,Status_Matching:c.st,Dugaan_Duplikat:c.dup?'Ya':'',Peserta_Terkait:c.first?c.first.name:'',File:c.file,Sheet:c.sheet,Baris:c.row})),'klaim_kht.xlsx');
 
 function show(v){document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
@@ -496,13 +516,12 @@ $('#clr').onclick=()=>{
   ['#kpis','#chart','#todo','#matrix','#ptab','#ctab'].forEach(i=>$(i).innerHTML='');
 };
 $('#demo').onclick=()=>{S.m=[];S.c=[];const mk=(k,file,name,aoa)=>{const d=detect(aoa);S[k].push({file,name,aoa,h:d.h,map:d.map,use:true})};
- mk('m','File_A.xlsx','Peserta 2024',[['Daftar Peserta KHT'],['Nama Peserta','Pemegang Polis','Start Date','End Date'],['Andi Pratama','PT Maju','2020-01-01','2025-12-31'],['Budi Santoso','PT Maju','2021-01-01','2022-12-31'],['Citra Dewi','PT Sentosa','2020-06-01','2026-05-31'],['Dewi Lestari','PT Sentosa','2022-01-01','2027-12-31']]);
- mk('m','File_B.xlsx','Peserta 2025',[['Nama Peserta','Nama Pemegang Polis','Awal Kontrak','Akhir Kontrak'],['Eka Putri','PT Abadi','2023-01-01','2026-12-31'],['Fajar Nugroho','PT Abadi','2024-01-01','2025-12-31']]);
- mk('c','Database_Klaim.xlsx','Klaim',[['No Klaim','Nama Peserta','Pemegang Polis','Start Kontrak','End Kontrak','Claim Date','Claim Type','Claim Status'],['CLM001','Andi Pratama','PT Maju','2020-01-01','2025-12-31','2023-05-12','Rawat Inap','Paid'],['CLM002','Budi Santoso','PT Maju','2023-01-01','2024-12-31','2024-02-10','Rawat Inap','Paid'],['CLM003','Citra D.','PT Sentosa','2020-06-01','2026-05-31','2025-03-18','Rawat Jalan','Paid'],['CLM004','Eka Putri','PT Abadi','2023-01-01','2026-12-31','2024-07-07','Rawat Inap','Approved'],['CLM005','Zaki Rahman','PT Lain','2022-01-01','2024-12-31','2024-02-02','Rawat Inap','Paid']]);
+ mk('m','File_A.xlsx','Peserta 2024',[['Daftar Peserta KHT'],['No Polis','Nama Pemegang Polis','No Peserta','Nama Peserta','Tgl Lahir','Start Date','End Date'],['POL-001','PT Maju','M001','Andi Pratama','1990-04-12','2020-01-01','2027-12-31'],['POL-001','PT Maju','M002','Budi Santoso','1988-09-20','2021-01-01','2022-12-31'],['POL-002','PT Sentosa','S001','Citra Dewi','1995-02-15','2020-06-01','2027-05-31'],['POL-002','PT Sentosa','S002','Dewi Lestari','1992-11-03','2022-01-01','2027-12-31']]);
+ mk('m','File_B.xlsx','Peserta 2025',[['No Polis','Nama Pemegang Polis','No Peserta','Nama Peserta','Tgl Lahir','Awal Kontrak','Akhir Kontrak'],['POL-003','PT Abadi','A001','Eka Putri','1993-07-19','2023-01-01','2027-12-31'],['POL-003','PT Abadi','A002','Fajar Nugroho','1991-05-08','2024-01-01','2027-12-31']]);
+ mk('c','Database_Klaim.xlsx','Klaim',[['No Klaim','Nama Peserta','Pemegang Polis','Start Kontrak','End Kontrak','Claim Date','Claim Type','Claim Status'],['CLM001','Andi Pratama','PT Maju','2020-01-01','2027-12-31','2023-05-12','Rawat Inap','Paid'],['CLM002','Budi Santoso','PT Maju','2023-01-01','2024-12-31','2024-02-10','Rawat Inap','Paid'],['CLM003','Citra D.','PT Sentosa','2020-06-01','2027-05-31','2025-03-18','Rawat Jalan','Paid'],['CLM004','Eka Putri','PT Abadi','2023-01-01','2027-12-31','2024-07-07','Rawat Inap','Approved'],['CLM005','Zaki Rahman','PT Lain','2022-01-01','2024-12-31','2024-02-02','Rawat Inap','Paid']]);
  saveState();renderSheets();
 };
 
-// Muat data tersimpan secara otomatis saat halaman dibuka
 (async()=>{
   const saved=await loadState();
   if(saved&&(saved.m?.length||saved.c?.length)){
