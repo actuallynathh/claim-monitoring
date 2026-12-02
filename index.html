@@ -8,18 +8,23 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
 .w{max-width:1320px;margin:0 auto;padding:18px}
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.hl{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .logo{font-weight:700;font-size:20px;letter-spacing:.5px;color:var(--acc)}
 nav{display:flex;gap:4px;background:var(--card);padding:6px;border-radius:99px;overflow-x:auto}
 nav button{border:0;background:none;color:var(--ink);padding:8px 16px;border-radius:99px;cursor:pointer;font:inherit;white-space:nowrap}
 nav button.on{background:var(--acc);color:var(--accfg)}
+.db-badge{font-size:12px;background:var(--card);padding:6px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mut);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
 h1{font-size:26px;margin:6px 0 14px}h3{margin:0 0 10px;font-size:15px}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px}
-.grid{display:grid;gap:14px}.k{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}.two{grid-template-columns:2fr 1fr}
+.grid{display:grid;gap:14px}.k{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.two{grid-template-columns:2fr 1fr}
 @media(max-width:800px){.two{grid-template-columns:1fr}}
 .kpi small{color:var(--mut)}.kpi b{display:block;font-size:28px;font-weight:600}
 .btn{background:var(--acc);color:var(--accfg);border:0;border-radius:99px;padding:8px 16px;cursor:pointer;font:inherit}
 .btn.g{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.del{background:var(--badbg);color:var(--bad);border:0;padding:4px 10px;font-size:12px}
+.btn.del:hover{opacity:.85}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;cursor:pointer}
 .drop:hover{border-color:var(--acc)}.drop b{display:block}.drop small{color:var(--mut)}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th{background:var(--line);text-align:left;font-weight:500;color:var(--mut)}
@@ -27,51 +32,76 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:500}
 .MATCHED,.ok{background:var(--okbg);color:var(--ok)}.REVIEW,.rv{background:var(--rvbg);color:var(--rv)}.UNMATCHED,.bad{background:var(--badbg);color:var(--bad)}
 .f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
-select,input[type=search],input[type=date]{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;min-width:0}
-.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px;margin-top:8px}.mg label{font-size:12px;color:var(--mut);display:block}.mg select{width:100%}
+select,input[type=search],input[type=date],input[list]{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;min-width:0}
+.fg{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px}.mg label{font-size:12px;color:var(--mut);display:block}.mg select{width:100%}
 details{border-top:1px solid var(--line);padding:6px 0}summary{cursor:pointer}
 .note{color:var(--mut);font-size:12px}.hm td{text-align:center}.sec{display:none}.sec.on{display:block}
 svg text{fill:var(--mut);font-size:11px}
 .pg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;color:var(--mut)}.pg .btn{padding:4px 12px}.pg button:disabled{opacity:.35;cursor:default}
 .pgi{width:70px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font:inherit}
-.nb{background:var(--line);color:var(--mut)}</style></head><body><div class="w">
-<header><div class="logo">KHT MONITOR</div>
-<nav id="nav"><button data-v="imp" class="on">Import &amp; Cek File</button><button data-v="dash">Dashboard</button><button data-v="par">Peserta (Hasil Cek)</button><button data-v="clm">Database Klaim</button></nav></header>
+.nb{background:var(--line);color:var(--mut)}
+.fchip{display:inline-flex;align-items:center;gap:8px;background:var(--bg);padding:5px 10px;border-radius:10px;font-size:12.5px;margin:3px 4px 3px 0}
+</style></head><body><div class="w">
+<header>
+  <div class="hl">
+    <div class="logo">KHT MONITOR</div>
+    <nav id="nav">
+      <button data-v="imp" class="on">Import &amp; Cek File</button>
+      <button data-v="dash">Dashboard</button>
+      <button data-v="par">Peserta</button>
+      <button data-v="clm">Database Klaim</button>
+    </nav>
+  </div>
+  <div class="db-badge" id="dbstat"><span class="dot"></span><span>IndexedDB: Memuat...</span></div>
+</header>
 
 <section class="sec on" id="v-imp"><h1>Import &amp; Cek File</h1>
 <div class="grid two" style="grid-template-columns:1fr 1fr">
-<label class="drop card"><input type="file" id="fm" multiple accept=".xlsx,.xls,.csv" hidden><b>File Kepesertaan (File A, B, C…)</b><small>Daftar peserta yang akan dicek. Semua sheet dibaca otomatis</small></label>
-<label class="drop card"><input type="file" id="fc" multiple accept=".xlsx,.xls,.csv" hidden><b>Database Klaim (File 1, …)</b><small>Riwayat peserta yang pernah klaim. Mendukung kolom Start &amp; End Kontrak</small></label></div>
-<div class="f"><button class="btn" id="run">Proses &amp; Cocokkan</button><button class="btn g" id="demo">Pakai data dummy</button><button class="btn g" id="clr">Reset</button></div>
-<div class="card"><h3>Hasil pembacaan file</h3><div id="sumline" class="note">Belum ada file.</div>
+<label class="drop card"><input type="file" id="fm" multiple accept=".xlsx,.xls,.csv" hidden><b>+ Tambah File Kepesertaan (File A, B, C…)</b><small>Daftar peserta yang akan dicek. Bisa upload bertahap / tambah file baru</small></label>
+<label class="drop card"><input type="file" id="fc" multiple accept=".xlsx,.xls,.csv" hidden><b>+ Tambah Database Klaim (File 1, …)</b><small>Database peserta yang sudah pernah klaim. Tersimpan otomatis di browser</small></label></div>
+<div class="f">
+  <button class="btn" id="run">Proses &amp; Cocokkan</button>
+  <button class="btn g" id="demo">Pakai data dummy</button>
+  <button class="btn g" id="clr">Reset &amp; Hapus Semua DB</button>
+</div>
+
+<div class="card">
+  <h3>Manajemen File Tersimpan (Auto-Save di Browser)</h3>
+  <div id="flist" class="note">Belum ada file tersimpan.</div>
+</div>
+
+<div class="card"><h3>Detail Sheet &amp; Pemetaan Kolom</h3><div id="sumline" class="note">Belum ada file.</div>
 <div class="f" id="sf" style="margin-top:8px;display:none"><select id="sfile"></select><select id="sst"><option value="">Semua sheet</option><option value="chk">Perlu dicek</option><option value="ok">Siap diproses</option><option value="off">Dilewati</option></select><input type="search" id="sq" placeholder="Cari nama sheet"></div>
 <div class="pg" id="shpg"></div><div class="tw" id="sheets"></div>
-<p class="note"><b>Aturan Pencocokan:</b> Sistem mencocokkan <b>Nama Peserta</b> &amp; <b>Pemegang Polis (Pempol)</b> dari File Kepesertaan ke Database Klaim. Jika ditemukan di database dan periode <b>Start &amp; End Kontrak</b> sesuai (atau tanggal klaim berada dalam masa kontrak bila database tidak memiliki kolom kontrak), status menjadi <b>Sudah Klaim</b>. Jika ditemukan di database tetapi Start &amp; End Kontrak berbeda, status menjadi <b>Belum Klaim</b> disertai keterangan perbedaan kontrak.</p></div>
+<p class="note">Semua file yang diunggah otomatis tersimpan di <b>IndexedDB</b> browser sehingga aman saat halaman di-refresh. Kamu bisa menambah file baru atau menghapus file tertentu kapan saja tanpa mengulang dari awal.</p></div>
 </section>
 
 <section class="sec" id="v-dash"><h1>Dashboard</h1><div id="kpis" class="grid k"></div>
-<div class="grid two" style="margin-top:14px"><div class="card"><h3>Hasil cek per tahun kepesertaan</h3><div id="chart"></div><span class="note">Hijau: Sudah Klaim · Kuning: Perlu Review · Abu-abu: Belum Klaim</span></div>
+<div class="grid two" style="margin-top:14px"><div class="card"><h3>Hasil cek per tahun kepesertaan</h3><div id="chart"></div><span class="note">Hijau: Sudah di Claim · Kuning: Perlu Review · Abu-abu: Belum di Claim</span></div>
 <div class="card"><h3>Perlu perhatian</h3><div id="todo"></div></div></div>
-<div class="card"><h3>Annual comparison: tahun kepesertaan × tahun klaim</h3><div class="tw" id="matrix"></div><span class="note">Jumlah record kepesertaan yang berstatus Sudah Klaim pada tahun tersebut.</span></div></section>
+<div class="card"><h3>Annual comparison: tahun kepesertaan × tahun klaim</h3><div class="tw" id="matrix"></div><span class="note">Jumlah record kepesertaan yang berstatus Sudah di Claim pada tahun klaim tersebut.</span></div></section>
 
 <section class="sec" id="v-par"><h1>Peserta (Hasil Cek ke Database Klaim)</h1><div class="f">
-<select id="pm"><option value="">Tahun kepesertaan: semua</option></select>
-<select id="pc"><option value="">Tahun klaim: semua</option></select>
-<select id="ps"><option value="">Semua status klaim</option><option value="Sudah Klaim">Sudah Klaim</option><option value="Belum Klaim">Belum Klaim</option><option value="Perlu Review">Perlu Review</option></select>
+<select id="pm"><option value="">Tahun kepesertaan: semua</option></select><select id="pc"><option value="">Tahun klaim: semua</option></select>
+<select id="ps"><option value="">Semua status klaim</option><option value="Sudah di Claim">Sudah di Claim</option><option value="Belum di Claim">Belum di Claim</option><option value="Perlu Review">Perlu Review</option></select>
 <select id="pt"><option value="">Semua status kontrak</option><option>Aktif</option><option>Expired</option><option>Belum mulai</option><option>Tidak ada data</option></select>
 <select id="pk"><option value="today">Status kontrak: acuan hari ini</option><option value="klaim">Status kontrak: acuan tanggal klaim</option></select>
-<input type="search" id="pq" placeholder="Cari nama peserta / no. peserta">
-<input type="search" id="pq_pempol" placeholder="Cari pempol / polis">
-<input type="date" id="p_cs" title="Filter Start Kontrak (>=)"><input type="date" id="p_ce" title="Filter End Kontrak (<=)">
-<button class="btn g" id="xp">Export Excel</button></div><div class="pg" id="ppg"></div><div class="card tw" id="ptab"></div><div class="pg" id="ppg2"></div></section>
+<input type="search" id="pq" placeholder="Cari nama / pempol / no. peserta"><button class="btn g" id="xp">Export Excel</button></div><div class="pg" id="ppg"></div><div class="card tw" id="ptab"></div><div class="pg" id="ppg2"></div></section>
 
-<section class="sec" id="v-clm"><h1>Database Klaim (File 1, …)</h1><div class="f">
-<select id="cs"><option value="">Semua status pencocokan</option><option value="MATCHED">MATCHED (Sudah Klaim)</option><option value="CONTRACT_DIFF">Beda Kontrak (Belum Klaim)</option><option value="REVIEW">REVIEW</option><option value="UNMATCHED">UNMATCHED</option><option value="DUP">Dugaan duplikat</option></select>
+<section class="sec" id="v-clm"><h1>Database Klaim</h1>
+<datalist id="dl_names"></datalist>
+<datalist id="dl_pols"></datalist>
+<div class="f">
+<select id="cs"><option value="">Semua status matching</option><option>MATCHED</option><option>REVIEW</option><option>UNMATCHED</option><option value="DUP">Dugaan duplikat</option></select>
 <select id="cy"><option value="">Tahun klaim: semua</option></select>
-<input type="search" id="cq_name" placeholder="Cari nama peserta">
-<input type="search" id="cq_pempol" placeholder="Cari pempol (pemegang polis)">
-<input type="date" id="c_cs" title="Start Kontrak (>=)"><input type="date" id="c_ce" title="End Kontrak (<=)">
-<input type="search" id="cq" placeholder="Cari no. klaim / polis">
+<input list="dl_names" id="cq_name" placeholder="Pilih / ketik Nama Peserta...">
+<input list="dl_pols" id="cq_pol" placeholder="Pilih / ketik Pempol...">
+<label class="fg">Start Kontrak ≥ <input type="date" id="cq_start"></label>
+<label class="fg">End Kontrak ≤ <input type="date" id="cq_end"></label>
+<input type="search" id="cq" placeholder="Cari no. klaim / polis...">
+<button class="btn g" id="cq_autofill" title="Isi otomatis rentang tanggal kontrak dari data">Auto-Fill Kontrak</button>
+<button class="btn g" id="cq_rst">Kosongkan Filter</button>
 <button class="btn g" id="xc">Export Excel</button></div><div class="pg" id="cpg"></div><div class="card tw" id="ctab"></div><div class="pg" id="cpg2"></div></section>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -90,8 +120,8 @@ const FIELDS={
   claim_date:['tgl klaim','tanggal klaim','claim date','tgl berobat','tanggal masuk','tanggal kejadian lapse','tanggal kejadian'],
   claim_type:['jenis klaim','claim type','jenis'],
   claim_status:['status klaim','status pengajuan','claim status','status'],
-  contract_start:['start date','awal kontrak','tgl mulai','efektif','mulai','start kontrak','start contract'],
-  contract_end:['end date','akhir kontrak','tgl akhir','jatuh tempo','berakhir','end kontrak','end contract']
+  contract_start:['start date','awal kontrak','tgl mulai','efektif','mulai','start contract','start kontrak'],
+  contract_end:['end date','akhir kontrak','tgl akhir','jatuh tempo','berakhir','end contract','end kontrak']
 };
 const FK=Object.keys(FIELDS);
 const S={m:[],c:[]};let R=null,LP=[],LC=[];const PG={sh:{p:1,n:10},pa:{p:1,n:100},cl:{p:1,n:100}},OPEN=new Set();
@@ -99,54 +129,137 @@ const nn=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
 const idn=s=>{s=String(s==null?'':s).replace(/\s+/g,'').toUpperCase();return /^\d+\.0+$/.test(s)?s.replace(/\.0+$/,''):s};
 const idk=s=>{s=s.replace(/[^A-Z0-9]/g,'');return /^\d+$/.test(s)?s.replace(/^0+(?=\d)/,''):s};
 
+// --- REAL BROWSER DATABASE (IndexedDB) ---
+const DB_NAME='KHT_Monitor_DB',DB_VER=1,STORE='state';
+function openDB(){return new Promise((res,rej)=>{const req=indexedDB.open(DB_NAME,DB_VER);req.onupgradeneeded=e=>{const db=e.target.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE)};req.onsuccess=e=>res(e.target.result);req.onerror=e=>rej(e.target.error)})}
+async function saveState(){
+  try{
+    const db=await openDB();
+    const tx=db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).put({m:S.m,c:S.c,updated:new Date().toISOString()},'sheets');
+    tx.oncomplete=()=>updateDbBadge();
+  }catch(e){console.warn('Gagal menyimpan ke IndexedDB:',e)}
+}
+async function loadState(){
+  try{
+    const db=await openDB();
+    return new Promise(res=>{
+      const tx=db.transaction(STORE,'readonly');
+      const req=tx.objectStore(STORE).get('sheets');
+      req.onsuccess=()=>res(req.result||null);
+      req.onerror=()=>res(null);
+    });
+  }catch(e){return null}
+}
+async function clearDB(){
+  try{
+    const db=await openDB();
+    const tx=db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).clear();
+    tx.oncomplete=()=>updateDbBadge();
+  }catch(e){}
+}
+function updateDbBadge(){
+  const fmCount=new Set(S.m.map(x=>x.file)).size;
+  const fcCount=new Set(S.c.map(x=>x.file)).size;
+  $('#dbstat').innerHTML=`<span class="dot"></span><span>DB Lokal: <b>${fmCount}</b> File Peserta · <b>${fcCount}</b> File Klaim</span>`;
+}
+
 function mapRow(row){const hs=row.map(nn),m={},used=new Set();
  FK.forEach(f=>{const i=hs.findIndex((h,j)=>!used.has(j)&&FIELDS[f].includes(h));if(i>=0){m[f]=i;used.add(i)}});
  FK.forEach(f=>{if(m[f]!==undefined)return;const i=hs.findIndex((h,j)=>h&&!used.has(j)&&FIELDS[f].some(a=>a.length>4&&h.includes(a)));if(i>=0){m[f]=i;used.add(i)}});return m}
 function detect(aoa){let best=0,bm={},bi=0;aoa.slice(0,15).forEach((r,i)=>{const m=mapRow(r),n=Object.keys(m).length;if(n>best){best=n;bm=m;bi=i}});return{h:bi,map:bm}}
-function addSheets(kind,name,wb){wb.SheetNames.forEach(sn=>{const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''});if(!aoa.length)return;const d=detect(aoa);S[kind].push({file:name,name:sn,aoa,h:d.h,map:d.map,use:!!(d.map.participant_name||d.map.participant_code)})})}
-function load(kind,files){return Promise.all([...files].map(f=>new Promise(res=>{const r=new FileReader();r.onload=e=>{try{addSheets(kind,f.name,XLSX.read(e.target.result,{type:'array',cellDates:true}))}catch(x){alert('Gagal membaca '+f.name)}res()};r.readAsArrayBuffer(f)}))).then(renderSheets)}
-$('#fm').onchange=e=>{const l=[...e.target.files];e.target.value='';load('m',l)};$('#fc').onchange=e=>{const l=[...e.target.files];e.target.value='';load('c',l)};
+function addSheets(kind,name,wb){
+  // Hapus sheet lama jika file dengan nama yang sama di-upload ulang (replace file)
+  S[kind]=S[kind].filter(sh=>sh.file!==name);
+  wb.SheetNames.forEach(sn=>{const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''});if(!aoa.length)return;const d=detect(aoa);S[kind].push({file:name,name:sn,aoa,h:d.h,map:d.map,use:!!(d.map.participant_name||d.map.participant_code)})});
+}
+function load(kind,files){
+  return Promise.all([...files].map(f=>new Promise(res=>{
+    const r=new FileReader();
+    r.onload=e=>{try{addSheets(kind,f.name,XLSX.read(e.target.result,{type:'array',cellDates:true}))}catch(x){alert('Gagal membaca '+f.name)}res()};
+    r.readAsArrayBuffer(f);
+  }))).then(()=>{saveState();renderSheets()});
+}
+$('#fm').onchange=e=>{const l=[...e.target.files];e.target.value='';load('m',l)};
+$('#fc').onchange=e=>{const l=[...e.target.files];e.target.value='';load('c',l)};
+
+function removeFile(kind,fileName){
+  S[kind]=S[kind].filter(sh=>sh.file!==fileName);
+  saveState();
+  renderSheets();
+  if(R){
+    if(S.m.length&&S.c.length)run(false);
+    else{R=null;['#kpis','#chart','#todo','#matrix','#ptab','#ctab'].forEach(i=>$(i).innerHTML='')}
+  }
+}
 
 const FM=['participant_name','policyholder_name','contract_start','contract_end','participant_code','policy_number','year','birth_date','identity_number'];
-const FC=['participant_name','policyholder_name','contract_start','contract_end','claim_date','claim_number','claim_type','claim_status','participant_code','policy_number'];
+const FC=['participant_name','policyholder_name','contract_start','contract_end','claim_date','claim_number','claim_type','claim_status','participant_code','policy_number','birth_date','identity_number'];
 const LBL={participant_name:'Nama peserta',participant_code:'No. peserta',policy_number:'No. polis',birth_date:'Tgl lahir',identity_number:'NIK',policyholder_name:'Pemegang polis (Pempol)',year:'Tahun',claim_number:'No. klaim',claim_date:'Tgl klaim',claim_type:'Jenis klaim',claim_status:'Status klaim sumber',contract_start:'Start kontrak',contract_end:'End kontrak'};
-const REQ={m:['participant_name','policyholder_name'],c:['participant_name','policyholder_name']};
-
+const REQ={m:['participant_name','policyholder_name','contract_start','contract_end'],c:['participant_name','policyholder_name']};
 function sci(sh){const key=JSON.stringify(sh.map)+sh.h;if(sh._k===key)return sh._s;let n=0;['participant_code','policy_number','identity_number'].forEach(f=>{const j=sh.map[f];if(j===undefined)return;for(let i=sh.h+1;i<sh.aoa.length;i++)if(/^\d(\.\d+)?E\+\d+$/i.test(String(sh.aoa[i][j]).trim()))n++});sh._k=key;sh._s=n;return n}
 function warn(kind,sh){const m=sh.map,w=[],has=f=>m[f]!==undefined;
  if(!has('participant_name'))w.push('kolom nama peserta tidak ada');
  if(!has('policyholder_name')&&(kind==='c'||GEN.test(sh.name.replace(/20\d\d/g,'').trim())))w.push('kolom pemegang polis (Pempol) tidak ada');
- if(kind==='m'&&(!has('contract_start')||!has('contract_end')))w.push('kolom start/end kontrak tidak ada');
- if(kind==='c'&&!has('claim_date')&&(!has('contract_start')||!has('contract_end')))w.push('kolom tgl klaim atau start/end kontrak tidak ada');
+ if(kind==='m'){if(!has('contract_start')||!has('contract_end'))w.push('kolom start/end kontrak tidak ada')}
+ else{if(!has('contract_start')||!has('contract_end'))w.push('kolom start/end kontrak belum dipetakan (opsional untuk cek beda kontrak)')}
  const c=sci(sh);if(c)w.push(c+' nomor terbaca format ilmiah (E+): ubah kolom di Excel menjadi Text');return w}
 const sst=(k,sh)=>sh.use===false?'off':warn(k,sh).length?'chk':'ok';
 function nrows(sh){let n=0;for(let i=sh.h+1;i<sh.aoa.length;i++)if(sh.aoa[i].some(x=>String(x).trim()))n++;return n}
-function applyAll(k,i){const sh=S[k][i];S[k].forEach(o=>{if(o===sh||o.file!==sh.file)return;const hs=(o.aoa[o.h]||[]).map(nn);o.map={};Object.keys(sh.map).forEach(f=>{const j=hs.indexOf(nn((sh.aoa[sh.h]||[])[sh.map[f]]));if(j>=0)o.map[f]=j});o.use=!!(o.map.participant_name||o.map.participant_code)});renderSheets()}
+function applyAll(k,i){const sh=S[k][i];S[k].forEach(o=>{if(o===sh||o.file!==sh.file)return;const hs=(o.aoa[o.h]||[]).map(nn);o.map={};Object.keys(sh.map).forEach(f=>{const j=hs.indexOf(nn((sh.aoa[sh.h]||[])[sh.map[f]]));if(j>=0)o.map[f]=j});o.use=!!(o.map.participant_name||o.map.participant_code)});saveState();renderSheets()}
 function pager(ids,k,total,cb){const s=PG[k],N=Math.max(1,Math.ceil(total/s.n));if(s.p>N)s.p=N;if(s.p<1)s.p=1;
  const a=total?(s.p-1)*s.n+1:0,b=Math.min(total,s.p*s.n),sizes=k==='sh'?[10,25,50]:[50,100,200,500],bt=(g,l,d)=>`<button class="btn g" data-g="${g}" ${d?'disabled':''}>${l}</button>`;
  const h=`<span>Menampilkan <b>${a}–${b}</b> dari <b>${total}</b> data · Halaman <b>${s.p}</b> dari <b>${N}</b></span>`+bt(1,'«',s.p<=1)+bt(s.p-1,'‹',s.p<=1)+`<input class="pgi" type="number" min="1" max="${N}" value="${s.p}" title="Ketik nomor halaman lalu Enter">`+bt(s.p+1,'›',s.p>=N)+bt(N,'»',s.p>=N)+`<select class="pgn">${sizes.map(x=>`<option ${x===s.n?'selected':''}>${x}</option>`).join('')}</select><span>per halaman</span>`;
  ids.forEach(id=>{const el=$(id);el.innerHTML=h;el.querySelectorAll('button[data-g]').forEach(b=>b.onclick=()=>{s.p=+b.dataset.g;cb()});el.querySelector('.pgi').onchange=e=>{s.p=Math.min(N,Math.max(1,+e.target.value||1));cb()};el.querySelector('.pgn').onchange=e=>{s.n=+e.target.value;s.p=1;cb()}})}
-function renderSheets(){const list=[];['m','c'].forEach(k=>S[k].forEach((sh,i)=>list.push({k,i,sh})));
- if(!list.length){$('#sumline').textContent='Belum ada file.';$('#sf').style.display='none';$('#sheets').innerHTML='';$('#shpg').innerHTML='';return}
- const cnt={ok:0,chk:0,off:0};list.forEach(x=>{x.s=sst(x.k,x.sh);cnt[x.s]++});
- $('#sumline').innerHTML=`<b>${list.length}</b> sheet dari <b>${new Set(list.map(x=>x.sh.file)).size}</b> file · <span class="b ok">${cnt.ok} siap</span> <span class="b rv">${cnt.chk} perlu dicek</span> <span class="b bad">${cnt.off} dilewati</span>`;
- $('#sf').style.display='flex';
- const files=[...new Set(list.map(x=>x.sh.file))],sf=$('#sfile'),cur=sf.value;sf.innerHTML='<option value="">Semua file</option>'+files.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('');sf.value=files.includes(cur)?cur:'';
- const fs=sf.value,fst=$('#sst').value,q=nn($('#sq').value),L=list.filter(x=>(!fs||x.sh.file===fs)&&(!fst||x.s===fst)&&(!q||nn(x.sh.name).includes(q)));
- pager(['#shpg'],'sh',L.length,renderSheets);const pp=PG.sh,pg=L.slice((pp.p-1)*pp.n,pp.p*pp.n);
- let h='<table><tr><th>Pakai</th><th>Jenis</th><th>File</th><th>Sheet</th><th>Baris data</th><th>Kolom</th><th>Status</th></tr>';
- pg.forEach(({k,i,sh,s:stt})=>{const id=k+i,rel=k==='m'?FM:FC,w=warn(k,sh);
-  h+=`<tr><td><input type="checkbox" data-u="${id}" ${sh.use!==false?'checked':''}></td><td>${k==='m'?'Kepesertaan':'Database Klaim'}</td><td>${esc(sh.file)}</td><td>${esc(sh.name)}</td><td>${nrows(sh)}</td><td>${rel.filter(f=>sh.map[f]!==undefined).length}/${rel.length}</td><td><span class="b ${stt==='ok'?'ok':stt==='chk'?'rv':'bad'}">${stt==='ok'?'Siap':stt==='off'?'Dilewati':esc(w.join('; ')||'Cek pemetaan')}</span></td></tr>
-<tr><td colspan="7" style="white-space:normal"><details data-id="${id}" ${OPEN.has(id)?'open':''}><summary>Atur pemetaan kolom</summary><div class="mg"><label>Baris header<input type="number" class="pgi" min="1" value="${sh.h+1}" data-hr="${id}"></label>${rel.map(f=>`<label>${LBL[f]}${REQ[k].includes(f)?' *':''}<select data-k="${k}" data-i="${i}" data-f="${f}"><option value="">(kosong)</option>${(sh.aoa[sh.h]||[]).map((c,j)=>`<option value="${j}" ${sh.map[f]===j?'selected':''}>${esc(c||'kolom '+(j+1))}</option>`).join('')}</select></label>`).join('')}</div><p><button class="btn g" data-all="${id}">Terapkan ke semua sheet di file ini</button></p></details></td></tr>`});
- const T=$('#sheets');T.innerHTML=h+'</table>';
- const ref=id=>[id[0],+id.slice(1)];
- T.querySelectorAll('select[data-f]').forEach(el=>el.onchange=()=>{const sh=S[el.dataset.k][el.dataset.i];if(el.value==='')delete sh.map[el.dataset.f];else sh.map[el.dataset.f]=+el.value;renderSheets()});
- T.querySelectorAll('input[data-u]').forEach(el=>el.onchange=()=>{const[k,i]=ref(el.dataset.u);S[k][i].use=el.checked;renderSheets()});
- T.querySelectorAll('input[data-hr]').forEach(el=>el.onchange=()=>{const[k,i]=ref(el.dataset.hr),sh=S[k][i];sh.h=Math.max(0,(+el.value||1)-1);sh.map=mapRow(sh.aoa[sh.h]||[]);renderSheets()});
- T.querySelectorAll('button[data-all]').forEach(el=>el.onclick=()=>{const[k,i]=ref(el.dataset.all);applyAll(k,i)});
- T.querySelectorAll('details').forEach(d=>d.ontoggle=()=>{d.open?OPEN.add(d.dataset.id):OPEN.delete(d.dataset.id)})}
 
-const GEN=/^(sheet|data|peserta|kht|rekap|klaim|laporan|kepesertaan|database)?\s*\d*$/i;
+function renderFileManager(){
+  const mFiles=[...new Set(S.m.map(x=>x.file))];
+  const cFiles=[...new Set(S.c.map(x=>x.file))];
+  if(!mFiles.length&&!cFiles.length){
+    $('#flist').innerHTML='<span class="note">Belum ada file tersimpan di database browser.</span>';
+    return;
+  }
+  const chip=(k,f)=>{
+    const shs=S[k].filter(x=>x.file===f);
+    const rows=shs.reduce((acc,sh)=>acc+nrows(sh),0);
+    return `<span class="fchip"><span><b>${esc(f)}</b> (${shs.length} sheet, ${rows} baris)</span><button class="btn del" data-rk="${k}" data-rf="${esc(f)}" title="Hapus file ini">Hapus</button></span>`;
+  };
+  let html='<div class="grid two" style="grid-template-columns:1fr 1fr">';
+  html+=`<div><div class="note" style="margin-bottom:4px"><b>File Kepesertaan (${mFiles.length}):</b></div>${mFiles.length?mFiles.map(f=>chip('m',f)).join(''):'<span class="note">- Belum ada -</span>'}</div>`;
+  html+=`<div><div class="note" style="margin-bottom:4px"><b>Database Klaim (${cFiles.length}):</b></div>${cFiles.length?cFiles.map(f=>chip('c',f)).join(''):'<span class="note">- Belum ada -</span>'}</div>`;
+  html+='</div>';
+  $('#flist').innerHTML=html;
+  $('#flist').querySelectorAll('button[data-rf]').forEach(b=>b.onclick=()=>{
+    if(confirm(`Hapus file "${b.dataset.rf}" dari daftar?`))removeFile(b.dataset.rk,b.dataset.rf);
+  });
+}
+
+function renderSheets(){
+  updateDbBadge();
+  renderFileManager();
+  const list=[];['m','c'].forEach(k=>S[k].forEach((sh,i)=>list.push({k,i,sh})));
+  if(!list.length){$('#sumline').textContent='Belum ada file.';$('#sf').style.display='none';$('#sheets').innerHTML='';$('#shpg').innerHTML='';return}
+  const cnt={ok:0,chk:0,off:0};list.forEach(x=>{x.s=sst(x.k,x.sh);cnt[x.s]++});
+  $('#sumline').innerHTML=`<b>${list.length}</b> sheet dari <b>${new Set(list.map(x=>x.sh.file)).size}</b> file · <span class="b ok">${cnt.ok} siap</span> <span class="b rv">${cnt.chk} perlu dicek</span> <span class="b bad">${cnt.off} dilewati</span>`;
+  $('#sf').style.display='flex';
+  const files=[...new Set(list.map(x=>x.sh.file))],sf=$('#sfile'),cur=sf.value;sf.innerHTML='<option value="">Semua file</option>'+files.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('');sf.value=files.includes(cur)?cur:'';
+  const fs=sf.value,fst=$('#sst').value,q=nn($('#sq').value),L=list.filter(x=>(!fs||x.sh.file===fs)&&(!fst||x.s===fst)&&(!q||nn(x.sh.name).includes(q)));
+  pager(['#shpg'],'sh',L.length,renderSheets);const pp=PG.sh,pg=L.slice((pp.p-1)*pp.n,pp.p*pp.n);
+  let h='<table><tr><th>Pakai</th><th>Jenis</th><th>File</th><th>Sheet</th><th>Baris data</th><th>Kolom</th><th>Status</th></tr>';
+  pg.forEach(({k,i,sh,s:stt})=>{const id=k+i,rel=k==='m'?FM:FC,w=warn(k,sh);
+   h+=`<tr><td><input type="checkbox" data-u="${id}" ${sh.use!==false?'checked':''}></td><td>${k==='m'?'Kepesertaan':'Database Klaim'}</td><td>${esc(sh.file)}</td><td>${esc(sh.name)}</td><td>${nrows(sh)}</td><td>${rel.filter(f=>sh.map[f]!==undefined).length}/${rel.length}</td><td><span class="b ${stt==='ok'?'ok':stt==='chk'?'rv':'bad'}">${stt==='ok'?'Siap':stt==='off'?'Dilewati':esc(w.join('; ')||'Cek pemetaan')}</span></td></tr>
+<tr><td colspan="7" style="white-space:normal"><details data-id="${id}" ${OPEN.has(id)?'open':''}><summary>Atur pemetaan kolom</summary><div class="mg"><label>Baris header<input type="number" class="pgi" min="1" value="${sh.h+1}" data-hr="${id}"></label>${rel.map(f=>`<label>${LBL[f]}${REQ[k].includes(f)?' *':''}<select data-k="${k}" data-i="${i}" data-f="${f}"><option value="">(kosong)</option>${(sh.aoa[sh.h]||[]).map((c,j)=>`<option value="${j}" ${sh.map[f]===j?'selected':''}>${esc(c||'kolom '+(j+1))}</option>`).join('')}</select></label>`).join('')}</div><p><button class="btn g" data-all="${id}">Terapkan ke semua sheet di file ini</button></p></details></td></tr>`});
+  const T=$('#sheets');T.innerHTML=h+'</table>';
+  const ref=id=>[id[0],+id.slice(1)];
+  T.querySelectorAll('select[data-f]').forEach(el=>el.onchange=()=>{const sh=S[el.dataset.k][el.dataset.i];if(el.value==='')delete sh.map[el.dataset.f];else sh.map[el.dataset.f]=+el.value;saveState();renderSheets()});
+  T.querySelectorAll('input[data-u]').forEach(el=>el.onchange=()=>{const[k,i]=ref(el.dataset.u);S[k][i].use=el.checked;saveState();renderSheets()});
+  T.querySelectorAll('input[data-hr]').forEach(el=>el.onchange=()=>{const[k,i]=ref(el.dataset.hr),sh=S[k][i];sh.h=Math.max(0,(+el.value||1)-1);sh.map=mapRow(sh.aoa[sh.h]||[]);saveState();renderSheets()});
+  T.querySelectorAll('button[data-all]').forEach(el=>el.onclick=()=>{const[k,i]=ref(el.dataset.all);applyAll(k,i)});
+  T.querySelectorAll('details').forEach(d=>d.ontoggle=()=>{d.open?OPEN.add(d.dataset.id):OPEN.delete(d.dataset.id)})
+}
+
+const TH={name:.85,holder:.85},GEN=/^(sheet|data|peserta|kht|rekap|klaim|laporan|kepesertaan)?\s*\d*$/i;
 const MON={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,ags:8,aug:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
 function pd(s){s=String(s==null?'':s).trim();if(!s)return null;let m,y,mo,d;
  if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/)){y=+m[1];mo=+m[2];d=+m[3]}
@@ -160,7 +273,7 @@ const stok=s=>nn(s).split(' ').filter(Boolean).sort().join(' ');
 const bgs=s=>{const x=[];for(let i=0;i<s.length-1;i++)x.push(s.substr(i,2));return x};
 function dice2(A,B){if(!A.length||!B.length)return 0;const c={};B.forEach(x=>c[x]=(c[x]||0)+1);let n=0;A.forEach(x=>{if(c[x]>0){c[x]--;n++}});return 2*n/(A.length+B.length)}
 const dice=(a,b)=>dice2(bgs(stok(a)),bgs(stok(b)));
-const kc=s=>s==='Sudah Klaim'?'ok':s==='Perlu Review'?'rv':'nb',cc=s=>s==='Aktif'?'ok':s==='Expired'?'bad':s==='Belum mulai'?'rv':'nb';
+const kc=s=>s==='Sudah di Claim'?'ok':s==='Perlu Review'?'rv':'bad',cc=s=>s==='Aktif'?'ok':s==='Expired'?'bad':s==='Belum mulai'?'rv':'nb';
 function cstat(m,mode){if(mode==='klaim'){if(m.s==null||m.e==null)return 'Tidak ada data';const ls=m.links.filter(l=>l.c.d!=null);if(!ls.length)return 'Tidak ada data';return ls.some(l=>l.c.d>=m.s&&l.c.d<=m.e)?'Aktif':'Expired'}
  if(m.s==null||m.e==null)return 'Tidak ada data';const t=TODAY();return t<m.s?'Belum mulai':t>m.e?'Expired':'Aktif'}
 function sourceYear(sh, explicit){
@@ -171,13 +284,14 @@ function sourceYear(sh, explicit){
 }
 function claimStatus(v){
  const x=nn(v);
- if(!x)return 'Tidak tersedia';
+ if(!x)return 'Tidak diketahui';
  if(/tolak|reject|declin/.test(x))return 'Ditolak';
  if(/batal|cancel|void/.test(x))return 'Dibatalkan';
  if(/pending|proses|process|menunggu|review|investigasi/.test(x))return 'Dalam Proses';
  if(/bayar|paid|lunas|settled|transfer|dibayarkan/.test(x))return 'Dibayar';
  if(/setuju|approved|approve|disetujui/.test(x))return 'Disetujui';
- return String(v).trim();
+ if(/selesai|complete|completed|close/.test(x))return 'Selesai (perlu verifikasi)';
+ return 'Tidak dikenal: '+String(v).trim();
 }
 function recs(kind){const out=[];S[kind].forEach(sh=>{if(sh.use===false)return;const m=sh.map,A=sh.aoa,hn0=sh.name.replace(/20\d\d/g,'').trim(),hn=kind==='m'&&!GEN.test(hn0)?hn0:'';
  for(let i=sh.h+1;i<A.length;i++){const r=A[i];if(!r.some(x=>String(x).trim()))continue;const g=f=>m[f]!==undefined?String(r[m[f]]==null?'':r[m[f]]).trim():'';
@@ -187,89 +301,90 @@ function recs(kind){const out=[];S[kind].forEach(sh=>{if(sh.use===false)return;c
   else{o.cdate=g('claim_date');o.d=pd(o.cdate);o.cno=idn(g('claim_number'));o.ctype=g('claim_type');o.rawStatus=g('claim_status');o.status=claimStatus(o.rawStatus);o.year=o.d!=null?String(new Date(o.d).getUTCFullYear()):(o.s!=null?String(new Date(o.s).getUTCFullYear()):sourceYear(sh,explicitYear))}
   out.push(o)}});return out}
 
-function run(){const M=recs('m'),C=recs('c');
+function run(switchTab=true){const M=recs('m'),C=recs('c');
  if(!M.length){alert('Belum ada data kepesertaan. Cek sheet yang dipakai di tab Import.');return}
- if(!C.length){alert('Belum ada data klaim. Unggah database klaim dulu.');return}
- const isRejected=c=>['Ditolak','Dibatalkan'].includes(c.status);
+ if(!C.length){alert('Belum ada data database klaim. Unggah database klaim dulu.');return}
  const eq=(a,b)=>!!a&&!!b&&String(a).toUpperCase()===String(b).toUpperCase();
  const score=(a,b)=>a&&b?dice(a,b):0;
+ const isExcludedStatus=c=>['Ditolak','Dibatalkan'].includes(c.status);
 
  const find=(m,c)=>{
-   const id=[];
-   if(m.code&&c.code&&eq(idk(m.code),idk(c.code)))id.push('No. Peserta');
-   if(m.policy&&c.policy&&eq(idk(m.policy),idk(c.policy)))id.push('No. Polis');
-   if(m.nik&&c.nik&&eq(idk(m.nik),idk(c.nik)))id.push('NIK');
+   const hasCode=m.code&&c.code&&eq(idk(m.code),idk(c.code));
+   const hasPol=m.policy&&c.policy&&eq(idk(m.policy),idk(c.policy));
+   const hasNik=m.nik&&c.nik&&eq(idk(m.nik),idk(c.nik));
    const ns=score(m.name,c.name);
-   const nameExact=m.nk&&c.nk&&m.nk===c.nk;
-   const holderExact=m.hk&&c.hk&&m.hk===c.hk;
-   const holderFuzzy=m.hk&&c.hk&&score(m.holder,c.holder)>=0.88;
+   const exactName=m.nk&&c.nk&&m.nk===c.nk;
+   const exactHolder=m.hk&&c.hk&&m.hk===c.hk;
+   const fuzzyHolder=m.hk&&c.hk&&score(m.holder,c.holder)>=TH.holder;
 
-   if((nameExact||ns>=0.92)&&(holderExact||holderFuzzy))return {type:'MATCHED',basis:'Nama + Pempol'};
-   if(id.includes('No. Peserta')&&(nameExact||ns>=0.85))return {type:'MATCHED',basis:'No. Peserta + Nama'};
-   if((nameExact||ns>=0.92)&&(!m.hk||!c.hk))return {type:'REVIEW',basis:'Nama cocok (Pempol kosong di salah satu file)'};
-   if(holderExact&&ns>=0.78)return {type:'REVIEW',basis:'Nama mirip ('+Math.round(ns*100)+'%) + Pempol cocok'};
+   if(exactName&&exactHolder)return {type:'MATCHED',basis:'Nama Peserta + Pempol'};
+   if(hasCode&&(exactName||ns>=.85)&&(!m.hk||!c.hk||exactHolder||fuzzyHolder))return {type:'MATCHED',basis:'No. Peserta + Nama + Pempol'};
+   if(hasNik&&(exactName||ns>=.80))return {type:'MATCHED',basis:'NIK + Nama'};
+   if(hasPol&&exactName&&(!m.hk||!c.hk||exactHolder||fuzzyHolder))return {type:'MATCHED',basis:'No. Polis + Nama'};
+   if(exactName&&(!m.hk||!c.hk))return {type:'REVIEW',basis:'Nama cocok, namun Pempol kosong di salah satu file'};
+   if((exactName||ns>=TH.name)&&(exactHolder||fuzzyHolder))return {type:'REVIEW',basis:`Nama/Pempol mirip (${Math.round(ns*100)}%); verifikasi ejaan`};
+   if(hasCode&&ns<0.6)return {type:'REVIEW',basis:'No. Peserta sama tetapi Nama berbeda'};
    return null;
+ };
+
+ const checkContractDiff=(m,c)=>{
+   const mHas=m.s!=null||m.e!=null;
+   const cHas=c.s!=null||c.e!=null;
+   if(mHas&&cHas){
+     const startSame=m.s===c.s;
+     const endSame=m.e===c.e;
+     if(!startSame||!endSame){
+       return {diff:true,reason:`Start & End kontrak berbeda (Kepesertaan: ${fd(m.s)||m.cs||'-'} s.d. ${fd(m.e)||m.ce||'-'} ≠ Database: ${fd(c.s)||c.cs||'-'} s.d. ${fd(c.e)||c.ce||'-'})`};
+     }
+     return {diff:false,reason:''};
+   }
+   if(m.s!=null&&m.e!=null&&c.d!=null&&(c.d<m.s||c.d>m.e)){
+     return {diff:true,reason:`Tanggal klaim (${fd(c.d)}) di luar masa kontrak (${fd(m.s)} s.d. ${fd(m.e)})`};
+   }
+   return {diff:false,reason:''};
  };
 
  M.forEach(m=>{
    const links=[];
    C.forEach(c=>{
      const mt=find(m,c);if(!mt)return;
-     const mHasC=m.s!=null&&m.e!=null;
-     const cHasC=c.s!=null&&c.e!=null;
-     let contractMatch=true;
-     let diffReason='';
-
-     if(mHasC&&cHasC){
-       if(m.s!==c.s||m.e!==c.e){
-         contractMatch=false;
-         diffReason=`Kontrak berbeda (Kepesertaan: ${fd(m.s)} s.d. ${fd(m.e)} vs Database: ${fd(c.s)} s.d. ${fd(c.e)})`;
-       }
-     }else if(mHasC&&c.d!=null){
-       if(c.d<m.s||c.d>m.e){
-         contractMatch=false;
-         diffReason=`Tgl klaim ${fd(c.d)} di luar kontrak kepesertaan (${fd(m.s)} s.d. ${fd(m.e)})`;
-       }
-     }else if(mHasC!==cHasC&&!c.d){
-       contractMatch=false;
-       diffReason=mHasC?'Database klaim tidak mencantumkan Start & End kontrak':'File kepesertaan tidak mencantumkan Start & End kontrak';
-     }
-
-     links.push({c,type:mt.type,basis:mt.basis,contractMatch,diffReason,rejected:isRejected(c)});
+     const cd=checkContractDiff(m,c);
+     const rejected=isExcludedStatus(c);
+     links.push({c,type:mt.type,basis:mt.basis,contractDiff:cd.diff,diffReason:cd.reason,rejected});
    });
-
    m.links=links;
-   m.validLinks=links.filter(l=>l.type==='MATCHED'&&l.contractMatch&&!l.rejected);
-   const diffLinks=links.filter(l=>!l.contractMatch);
-   const revLinks=links.filter(l=>l.type==='REVIEW'&&l.contractMatch&&!l.rejected);
-   const rejLinks=links.filter(l=>l.rejected&&l.contractMatch);
+   m.validLinks=links.filter(l=>l.type==='MATCHED'&&!l.contractDiff&&!l.rejected);
+   const diffLinks=links.filter(l=>l.contractDiff);
+   const revLinks=links.filter(l=>l.type==='REVIEW'&&!l.contractDiff&&!l.rejected);
+   const rejLinks=links.filter(l=>l.rejected&&!l.contractDiff);
 
    if(m.validLinks.length){
-     m.kst='Sudah Klaim';
-     m.note=`Ditemukan ${m.validLinks.length} klaim sesuai nama, pempol, & periode kontrak`+(diffLinks.length?`; ${diffLinks.length} data kontrak berbeda diabaikan`:'');
+     m.kst='Sudah di Claim';
+     const notes=[`${m.validLinks.length} data cocok di database (${m.validLinks[0].basis})`];
+     if(diffLinks.length)notes.push(`${diffLinks.length} baris lain beda kontrak diabaikan`);
+     m.note=notes.join('; ');
    }else if(diffLinks.length){
-     m.kst='Belum Klaim';
-     m.note=`Nama & pempol ada di database, namun Start & End kontrak berbeda (${diffLinks[0].diffReason})`;
+     m.kst='Belum di Claim';
+     m.note=`Ditemukan di database (${diffLinks[0].c.name}), namun dianggap Belum di Claim karena: ${diffLinks[0].diffReason}`;
    }else if(revLinks.length){
      m.kst='Perlu Review';
-     m.note=`Kandidat ditemukan (${revLinks[0].basis}); perlu verifikasi manual`;
+     m.note=`Kandidat ditemukan di database (${revLinks[0].basis}), perlu verifikasi manual`;
    }else if(rejLinks.length){
-     m.kst='Belum Klaim';
-     m.note=`Ada di database dengan status ${rejLinks[0].c.status}`;
+     m.kst='Belum di Claim';
+     m.note=`Ditemukan di database dengan status ${rejLinks[0].c.status}`;
    }else{
-     m.kst='Belum Klaim';
-     m.note='Tidak ditemukan di database klaim';
+     m.kst='Belum di Claim';
+     m.note='Tidak ditemukan di file database klaim';
    }
 
-   const ds=[...new Set(links.map(l=>l.c.d!=null?fd(l.c.d):(l.c.s!=null?fd(l.c.s)+' s.d. '+fd(l.c.e):l.c.cdate)).filter(Boolean))].sort();
+   const ds=[...new Set(links.map(l=>l.c.d!=null?fd(l.c.d):l.c.cdate).filter(Boolean))].sort();
    m.tg=ds.slice(0,3).join(', ')+(ds.length>3?` +${ds.length-3}`:'');
    m.cy=[...new Set(m.validLinks.map(l=>l.c.year).filter(Boolean))].sort();
-   m.sk=nn([m.name,m.holder,m.code,m.policy].join(' '));
-
+   m.sk=nn([m.name,m.holder,m.code,m.policy,m.nik].join(' '));
    links.forEach(l=>{
      l.c.nm=(l.c.nm||0)+1;
-     if(l.type==='MATCHED'&&l.contractMatch&&!l.rejected)l.c.ok=true;
-     else if(!l.contractMatch)l.c.cdiff=true;
+     if(l.type==='MATCHED'&&!l.contractDiff&&!l.rejected)l.c.ok=true;
+     if(l.contractDiff)l.c.hasDiff=true;
      if(!l.c.first)l.c.first=m;
    });
  });
@@ -277,79 +392,125 @@ function run(){const M=recs('m'),C=recs('c');
  const seen={};C.forEach(c=>{c.dk=c.cno?'C:'+nn(c.cno):[c.nk,c.hk,c.s,c.e,c.d,c.ctype].join('|');seen[c.dk]=(seen[c.dk]||0)+1});
  C.forEach(c=>{
    c.dup=seen[c.dk]>1;
-   c.st=c.ok?'MATCHED':c.cdiff?'CONTRACT_DIFF':c.nm?'REVIEW':'UNMATCHED';
-   c.evaluation=c.ok?'Sudah Klaim (Nama, Pempol & Kontrak Sesuai)':c.cdiff?'Belum Klaim — Start & End kontrak berbeda dengan file kepesertaan':c.nm?'Perlu Review (Cek kemiripan nama/pempol)':'Tidak ditemukan di file kepesertaan';
-   c.sk=nn([c.name,c.holder,c.cno,c.policy,c.code].join(' '));
+   c.st=c.ok?'MATCHED':c.nm?'REVIEW':'UNMATCHED';
+   if(c.ok)c.evaluation='Cocok & kontrak sesuai (Sudah di Claim)';
+   else if(c.hasDiff)c.evaluation='Nama/Pempol cocok, tetapi Start & End kontrak berbeda dari file kepesertaan';
+   else if(isExcludedStatus(c))c.evaluation='Status sumber '+c.status+' — tidak dihitung';
+   else if(c.nm)c.evaluation='Terhubung ke kandidat peserta, perlu verifikasi';
+   else c.evaluation='Belum cocok dengan data kepesertaan';
+   c.sk=nn([c.cno,c.policy,c.code,c.ctype,c.rawStatus].join(' '));
  });
- R={P:M,C};PG.pa.p=1;PG.cl.p=1;fill();renderAll();show('dash');
+ R={P:M,C};PG.pa.p=1;PG.cl.p=1;
+ fill();
+ autoFillDbFilters();
+ renderAll();
+ if(switchTab)show('dash');
+}
+
+// --- AUTO-FILL FILTER DATABASE KLAIM ---
+function autoFillDbFilters(){
+  if(!R)return;
+  const names=[...new Set([...R.C.map(c=>c.name),...R.P.map(m=>m.name)].filter(Boolean))].sort();
+  const pols=[...new Set([...R.C.map(c=>c.holder),...R.P.map(m=>m.holder)].filter(Boolean))].sort();
+  $('#dl_names').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+  $('#dl_pols').innerHTML=pols.map(p=>`<option value="${esc(p)}">`).join('');
+
+  const starts=R.C.map(c=>c.s).filter(v=>v!=null);
+  const ends=R.C.map(c=>c.e).filter(v=>v!=null);
+  if(starts.length)$('#cq_start').value=fd(Math.min(...starts));
+  if(ends.length)$('#cq_end').value=fd(Math.max(...ends));
 }
 
 function fill(){const my=new Set(),cy=new Set();R.P.forEach(m=>m.year&&my.add(m.year));R.C.forEach(c=>c.year&&cy.add(c.year));
- const o=(id,set,l)=>{$(id).innerHTML=`<option value="">${l}: semua</option>`+[...set].sort().map(y=>`<option>${y}</option>`).join('')};o('#pm',my,'Tahun kepesertaan');o('#pc',cy,'Tahun klaim');o('#cy',cy,'Tahun klaim')}
-const bdg=s=>`<span class="b ${s==='CONTRACT_DIFF'?'bad':s}">${s==='CONTRACT_DIFF'?'BEDA KONTRAK':s}</span>`;
-
+ const o=(id,set,l)=>{$(id).innerHTML=`<option value="">${l}: semua</option>`+[...set].sort().map(y=>`<option>${y}</option>`).join('')};
+ o('#pm',my,'Tahun kepesertaan');o('#pc',cy,'Tahun klaim');o('#cy',cy,'Tahun klaim')}
+const bdg=s=>`<span class="b ${s}">${s}</span>`;
 function renderAll(){if(!R)return;const M=R.P,C=R.C,k=s=>M.filter(m=>m.kst===s).length;
- const diffCnt=M.filter(m=>m.kst==='Belum Klaim'&&/kontrak berbeda/i.test(m.note)).length;
- const kp=[['Total peserta dicek',M.length],['Sudah Klaim',k('Sudah Klaim')],['Belum Klaim',k('Belum Klaim')],['Belum Klaim (Beda Kontrak)',diffCnt],['Perlu Review',k('Perlu Review')],['Kontrak aktif (hari ini)',M.filter(m=>cstat(m,'today')==='Aktif').length],['Total baris database klaim',C.length],['Database tak terkait peserta',C.filter(c=>c.st==='UNMATCHED').length]];
+ const diffCnt=M.filter(m=>m.kst==='Belum di Claim'&&/beda/i.test(m.note)).length;
+ const kp=[
+   ['Total peserta dicek',M.length],
+   ['Sudah di Claim',k('Sudah di Claim')],
+   ['Belum di Claim',k('Belum di Claim')],
+   ['Belum di Claim (Beda Kontrak)',diffCnt],
+   ['Perlu Review',k('Perlu Review')],
+   ['Kontrak aktif (hari ini)',M.filter(m=>cstat(m,'today')==='Aktif').length],
+   ['Kontrak expired (hari ini)',M.filter(m=>cstat(m,'today')==='Expired').length],
+   ['Total baris database klaim',C.length],
+   ['Database tak terkait peserta',C.filter(c=>c.st==='UNMATCHED').length]
+ ];
  $('#kpis').innerHTML=kp.map(([l,v])=>`<div class="card kpi" style="margin:0"><small>${l}</small><b>${v}</b></div>`).join('');
  const ys=[...new Set(M.map(m=>m.year).filter(Boolean))].sort(),tot=y=>M.filter(m=>m.year===y).length,mx=Math.max(1,...ys.map(tot));let s=`<svg viewBox="0 0 ${60+ys.length*60} 190" width="100%">`;
- ys.forEach((y,i)=>{let top=150;[['Sudah Klaim','#1f8a5b'],['Perlu Review','#e0a500'],['Belum Klaim','#9aa8a4']].forEach(([st,col])=>{const n=M.filter(m=>m.year===y&&m.kst===st).length,h=n/mx*130;top-=h;if(n)s+=`<rect x="${40+i*60}" y="${top}" width="34" height="${h}" fill="${col}" rx="3"/>`});
+ ys.forEach((y,i)=>{let top=150;[['Sudah di Claim','#1f8a5b'],['Perlu Review','#e0a500'],['Belum di Claim','#9aa8a4']].forEach(([st,col])=>{const n=M.filter(m=>m.year===y&&m.kst===st).length,h=n/mx*130;top-=h;if(n)s+=`<rect x="${40+i*60}" y="${top}" width="34" height="${h}" fill="${col}" rx="3"/>`});
   s+=`<text x="${57+i*60}" y="168" text-anchor="middle">${y}</text><text x="${57+i*60}" y="${top-4}" text-anchor="middle">${tot(y)}</text>`});
  $('#chart').innerHTML=s+'</svg>';
- const rv=re=>M.filter(m=>re.test(m.note)).length;
  $('#todo').innerHTML=[
-   [diffCnt,'peserta: ada di database klaim, namun Start & End kontrak berbeda (dianggap Belum Klaim)','bad'],
-   [k('Perlu Review'),'peserta: nama/pempol mirip atau kosong sebagian (perlu verifikasi)','rv'],
+   [diffCnt,'peserta: nama ada di database, namun start & end kontrak berbeda (Belum di Claim)','bad'],
+   [k('Perlu Review'),'peserta: nama/pempol mirip atau pempol kosong (Perlu Review)','rv'],
    [C.filter(c=>c.st==='UNMATCHED').length,'baris database klaim tidak cocok ke peserta mana pun','nb'],
    [C.filter(c=>c.dup).length,'baris database klaim diduga duplikat','rv']
- ].map(([n,t,c])=>`<p><span class="b ${c}">${n}</span> ${t}</p>`).join('')+'<p class="note">Peserta dengan nama &amp; pempol sama namun Start/End kontrak berbeda otomatis berstatus <b>Belum Klaim</b> dengan keterangan pada kolom Catatan.</p>';
+ ].map(([n,t,c])=>`<p><span class="b ${c}">${n}</span> ${t}</p>`).join('')+'<p class="note">Jika nama peserta &amp; pempol cocok di database klaim namun Start &amp; End kontrak berbeda dari file kepesertaan, status otomatis ditetapkan <b>Belum di Claim</b> dengan keterangan detail.</p>';
  const cys=[...new Set(C.map(c=>c.year).filter(Boolean))].sort();
  $('#matrix').innerHTML='<table class="hm"><tr><th>Tahun kepesertaan ↓ / Tahun klaim →</th>'+cys.map(y=>`<th>${y}</th>`).join('')+'<th>Total peserta</th></tr>'+ys.map(a=>{const ms=M.filter(m=>m.year===a);return `<tr><td><b>${a}</b></td>${cys.map(b=>`<td>${ms.filter(m=>m.validLinks.some(l=>l.c.year===b)).length||'·'}</td>`).join('')}<td>${ms.length}</td></tr>`}).join('')+'</table>';
  rp();rc()}
 
-function rp(){if(!R)return;
- const my=$('#pm').value,cy=$('#pc').value,st=$('#ps').value,pt=$('#pt').value,mode=$('#pk').value;
- const q=nn($('#pq').value),qp=nn($('#pq_pempol').value);
- const fcs=pd($('#p_cs').value),fce=pd($('#p_ce').value);
- const L=R.P.filter(m=>(!my||m.year===my)&&(!cy||m.cy.includes(cy))&&(!st||m.kst===st)&&(!pt||cstat(m,mode)===pt)&&(!q||nn([m.name,m.code].join(' ')).includes(q))&&(!qp||nn([m.holder,m.policy].join(' ')).includes(qp))&&(!fcs||(m.s!=null&&m.s>=fcs))&&(!fce||(m.e!=null&&m.e<=fce)));
- LP=L;
+function rp(){if(!R)return;const my=$('#pm').value,cy=$('#pc').value,st=$('#ps').value,pt=$('#pt').value,mode=$('#pk').value,q=nn($('#pq').value);
+ const L=R.P.filter(m=>(!my||m.year===my)&&(!cy||m.cy.includes(cy))&&(!st||m.kst===st)&&(!pt||cstat(m,mode)===pt)&&(!q||m.sk.includes(q)));LP=L;
  pager(['#ppg','#ppg2'],'pa',L.length,rp);const s=PG.pa,o=(s.p-1)*s.n,pg=L.slice(o,o+s.n),dt=(t,raw)=>t!=null?fd(t):(raw?esc(raw)+' ?':'-');
- $('#ptab').innerHTML='<table><tr><th>#</th><th>Tahun Kepesertaan</th><th>Nama Peserta</th><th>Pempol</th><th>Start Kontrak</th><th>End Kontrak</th><th>Status Kontrak</th><th>Status Klaim</th><th>Jml Klaim Sesuai</th><th>Info Database</th><th>Keterangan</th><th>No. Peserta</th><th>Polis</th><th>Asal data</th></tr>'+pg.map((m,i)=>{const c=cstat(m,mode);return `<tr><td>${o+i+1}</td><td>${esc(m.membershipYear||m.year)}</td><td>${esc(m.name)}</td><td>${esc(m.holder)||'-'}</td><td>${dt(m.s,m.cs)}</td><td>${dt(m.e,m.ce)}</td><td><span class="b ${cc(c)}">${c}</span></td><td><span class="b ${kc(m.kst)}">${m.kst}</span></td><td>${m.validLinks.length}</td><td>${esc(m.tg)||'-'}</td><td style="white-space:normal;min-width:280px">${esc(m.note)}</td><td>${esc(m.code)}</td><td>${esc(m.policy)}</td><td>${esc(m.file)} / ${esc(m.sheet)} / baris ${m.row}</td></tr>`}).join('')+'</table>'}
+ $('#ptab').innerHTML='<table><tr><th>#</th><th>Tahun Kepesertaan</th><th>Nama Peserta</th><th>Pempol</th><th>Start Kontrak</th><th>End Kontrak</th><th>Status Kontrak</th><th>Status Klaim</th><th>Jml Cocok</th><th>Tgl Klaim</th><th>Keterangan</th><th>No. Peserta</th><th>Polis</th><th>Asal data</th></tr>'+pg.map((m,i)=>{const c=cstat(m,mode);return `<tr><td>${o+i+1}</td><td>${esc(m.membershipYear||m.year)}</td><td>${esc(m.name)}</td><td>${esc(m.holder)||'-'}</td><td>${dt(m.s,m.cs)}</td><td>${dt(m.e,m.ce)}</td><td><span class="b ${cc(c)}">${c}</span></td><td><span class="b ${kc(m.kst)}">${m.kst}</span></td><td>${m.validLinks.length}</td><td>${esc(m.tg)||'-'}</td><td style="white-space:normal;min-width:280px">${esc(m.note)}</td><td>${esc(m.code)}</td><td>${esc(m.policy)}</td><td>${esc(m.file)} / ${esc(m.sheet)} / baris ${m.row}</td></tr>`}).join('')+'</table>'}
 
 function rc(){if(!R)return;
- const st=$('#cs').value,y=$('#cy').value;
- const qName=nn($('#cq_name').value),qPempol=nn($('#cq_pempol').value),q=nn($('#cq').value);
- const fcs=pd($('#c_cs').value),fce=pd($('#c_ce').value);
+ const st=$('#cs').value,y=$('#cy').value,q=nn($('#cq').value);
+ const qName=nn($('#cq_name').value),qPol=nn($('#cq_pol').value);
+ const fStart=pd($('#cq_start').value),fEnd=pd($('#cq_end').value);
  const L=R.C.filter(c=>{
-   if(st){if(st==='DUP'&&!c.dup)return false;if(st!=='DUP'&&c.st!==st)return false}
+   if(st&&(st==='DUP'?!c.dup:c.st!==st))return false;
    if(y&&c.year!==y)return false;
    if(qName&&!c.nk.includes(qName))return false;
-   if(qPempol&&!c.hk.includes(qPempol))return false;
-   if(fcs&&(c.s==null||c.s<fcs))return false;
-   if(fce&&(c.e==null||c.e>fce))return false;
-   if(q&&!nn([c.cno,c.policy,c.code,c.name,c.holder].join(' ')).includes(q))return false;
+   if(qPol&&!c.hk.includes(qPol))return false;
+   if(fStart!=null&&(c.s==null||c.s<fStart))return false;
+   if(fEnd!=null&&(c.e==null||c.e>fEnd))return false;
+   if(q&&!c.sk.includes(q)&&!c.nk.includes(q)&&!c.hk.includes(q))return false;
    return true;
  });
  LC=L;
  pager(['#cpg','#cpg2'],'cl',L.length,rc);const s=PG.cl,o=(s.p-1)*s.n,pg=L.slice(o,o+s.n),dt=(t,raw)=>t!=null?fd(t):(raw?esc(raw)+' ?':'-');
- $('#ctab').innerHTML='<table><tr><th>#</th><th>No. Klaim</th><th>Nama Peserta</th><th>Pempol</th><th>Start Kontrak</th><th>End Kontrak</th><th>Tgl Klaim</th><th>Jenis</th><th>Status Sumber</th><th>Status Match</th><th>Keterangan Evaluasi</th><th>Peserta Terkait</th><th>Asal data</th></tr>'+pg.map((c,i)=>`<tr><td>${o+i+1}</td><td>${esc(c.cno)}${c.dup?' <span class="b rv">dup?</span>':''}</td><td>${esc(c.name)}</td><td>${esc(c.holder)||'-'}</td><td>${dt(c.s,c.cs)}</td><td>${dt(c.e,c.ce)}</td><td>${c.d!=null?fd(c.d):esc(c.cdate)||'-'}</td><td>${esc(c.ctype)}</td><td>${esc(c.rawStatus)||'Tidak tersedia'}</td><td>${bdg(c.st)}</td><td style="white-space:normal;min-width:260px">${esc(c.evaluation)}</td><td>${c.nm?esc(c.first.name)+(c.nm>1?` (+${c.nm-1})`:''):'-'}</td><td>${esc(c.file)} / ${esc(c.sheet)} / baris ${c.row}</td></tr>`).join('')+'</table>'}
+ $('#ctab').innerHTML='<table><tr><th>#</th><th>No. Klaim</th><th>Nama Peserta</th><th>Pempol</th><th>Start Kontrak</th><th>End Kontrak</th><th>Tgl Klaim</th><th>Jenis</th><th>Status Sumber</th><th>Status Matching</th><th>Evaluasi Sistem</th><th>Peserta Terkait</th><th>Asal Data</th></tr>'+pg.map((c,i)=>`<tr><td>${o+i+1}</td><td>${esc(c.cno)||'-'}${c.dup?' <span class="b rv">dup?</span>':''}</td><td>${esc(c.name)}</td><td>${esc(c.holder)||'-'}</td><td>${dt(c.s,c.cs)}</td><td>${dt(c.e,c.ce)}</td><td>${c.d!=null?fd(c.d):esc(c.cdate)||'-'}</td><td>${esc(c.ctype)||'-'}</td><td>${esc(c.rawStatus)||'Tidak tersedia'}</td><td>${bdg(c.st)}</td><td style="white-space:normal;min-width:240px">${esc(c.evaluation)}</td><td>${c.nm?esc(c.first.name)+(c.nm>1?` (+${c.nm-1})`:''):'-'}</td><td>${esc(c.file)} / ${esc(c.sheet)} / baris ${c.row}</td></tr>`).join('')+'</table>'}
 
-['#pm','#pc','#ps','#pt','#pk','#p_cs','#p_ce'].forEach(i=>$(i).onchange=()=>{PG.pa.p=1;rp()});
-['#pq','#pq_pempol'].forEach(i=>$(i).oninput=()=>{PG.pa.p=1;rp()});
-['#cs','#cy','#c_cs','#c_ce'].forEach(i=>$(i).onchange=()=>{PG.cl.p=1;rc()});
-['#cq_name','#cq_pempol','#cq'].forEach(i=>$(i).oninput=()=>{PG.cl.p=1;rc()});
+['#pm','#pc','#ps','#pt','#pk'].forEach(i=>$(i).onchange=()=>{PG.pa.p=1;rp()});$('#pq').oninput=()=>{PG.pa.p=1;rp()};
+['#cs','#cy','#cq_start','#cq_end'].forEach(i=>$(i).onchange=()=>{PG.cl.p=1;rc()});
+['#cq','#cq_name','#cq_pol'].forEach(i=>$(i).oninput=()=>{PG.cl.p=1;rc()});
+$('#cq_autofill').onclick=()=>{autoFillDbFilters();PG.cl.p=1;rc()};
+$('#cq_rst').onclick=()=>{['#cs','#cy','#cq_name','#cq_pol','#cq_start','#cq_end','#cq'].forEach(i=>$(i).value='');PG.cl.p=1;rc()};
 $('#sfile').onchange=$('#sst').onchange=$('#sq').oninput=()=>{PG.sh.p=1;renderSheets()};
 
 function xl(rows,name){if(!rows.length){alert('Tidak ada data untuk diexport.');return}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Data');try{XLSX.writeFile(wb,name)}catch(e){alert('Export hanya jalan jika file HTML dibuka langsung dari komputer.')}}
-$('#xp').onclick=()=>{const mode=$('#pk').value;xl(LP.map(m=>({Tahun_Kepesertaan:m.membershipYear||m.year,Nama_Peserta:m.name,Pemegang_Polis:m.holder,Start_Kontrak:m.s!=null?fd(m.s):m.cs,End_Kontrak:m.e!=null?fd(m.e):m.ce,Status_Kontrak:cstat(m,mode),Status_Klaim:m.kst,Jumlah_Klaim_Sesuai:m.validLinks.length,Info_Database:m.tg,Keterangan:m.note,No_Peserta:m.code,Polis:m.policy,File:m.file,Sheet:m.sheet,Baris:m.row})),'peserta_kht_hasil_cek.xlsx')};
-$('#xc').onclick=()=>xl(LC.map(c=>({No_Klaim:c.cno,Nama_Peserta:c.name,Pemegang_Polis:c.holder,Start_Kontrak:c.s!=null?fd(c.s):c.cs,End_Kontrak:c.e!=null?fd(c.e):c.ce,Tanggal_Klaim:c.d!=null?fd(c.d):c.cdate,Jenis:c.ctype,Status_Sumber:c.rawStatus,Status_Match:c.st,Keterangan_Evaluasi:c.evaluation,Dugaan_Duplikat:c.dup?'Ya':'',Peserta_Terkait:c.first?c.first.name:'',File:c.file,Sheet:c.sheet,Baris:c.row})),'database_klaim_kht.xlsx');
+$('#xp').onclick=()=>{const mode=$('#pk').value;xl(LP.map(m=>({Tahun_Kepesertaan:m.membershipYear||m.year,Nama_Peserta:m.name,Pemegang_Polis:m.holder,Start_Kontrak:m.s!=null?fd(m.s):m.cs,End_Kontrak:m.e!=null?fd(m.e):m.ce,Status_Kontrak:cstat(m,mode),Status_Klaim:m.kst,Jumlah_Cocok:m.validLinks.length,Tanggal_Klaim:m.tg,Keterangan:m.note,No_Peserta:m.code,Polis:m.policy,File:m.file,Sheet:m.sheet,Baris:m.row})),'peserta_kht.xlsx')};
+$('#xc').onclick=()=>xl(LC.map(c=>({No_Klaim:c.cno,Nama_Peserta:c.name,Pemegang_Polis:c.holder,Start_Kontrak:c.s!=null?fd(c.s):c.cs,End_Kontrak:c.e!=null?fd(c.e):c.ce,Tanggal_Klaim:c.d!=null?fd(c.d):c.cdate,Jenis:c.ctype,Status_Sumber:c.rawStatus,Evaluasi_Sistem:c.evaluation,Status_Matching:c.st,Dugaan_Duplikat:c.dup?'Ya':'',Peserta_Terkait:c.first?c.first.name:'',File:c.file,Sheet:c.sheet,Baris:c.row})),'klaim_kht.xlsx');
 
 function show(v){document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-$('#run').onclick=()=>{const b=$('#run');b.textContent='Memproses…';b.disabled=true;setTimeout(()=>{try{run()}finally{b.textContent='Proses & Cocokkan';b.disabled=false}},40)};
-$('#clr').onclick=()=>{S.m=[];S.c=[];R=null;renderSheets();['#kpis','#chart','#todo','#matrix','#ptab','#ctab'].forEach(i=>$(i).innerHTML='')};
+$('#run').onclick=()=>{const b=$('#run');b.textContent='Memproses…';b.disabled=true;setTimeout(()=>{try{run(true)}finally{b.textContent='Proses & Cocokkan';b.disabled=false}},40)};
+$('#clr').onclick=()=>{
+  if(!confirm('Hapus semua file tersimpan di database browser?'))return;
+  S.m=[];S.c=[];R=null;clearDB();renderSheets();
+  ['#kpis','#chart','#todo','#matrix','#ptab','#ctab'].forEach(i=>$(i).innerHTML='');
+};
 $('#demo').onclick=()=>{S.m=[];S.c=[];const mk=(k,file,name,aoa)=>{const d=detect(aoa);S[k].push({file,name,aoa,h:d.h,map:d.map,use:true})};
- mk('m','File_A.xlsx','Peserta 2024',[['Daftar Peserta KHT'],['Nama Peserta','Pemegang Polis','Start Date','End Date'],['Andi Pratama','PT Maju','2024-01-01','2024-12-31'],['Budi Santoso','PT Maju','2024-01-01','2024-12-31'],['Citra Dewi','PT Sentosa','2024-06-01','2025-05-31'],['Dewi Lestari','PT Sentosa','2024-01-01','2024-12-31']]);
- mk('c','File_1_Database.xlsx','Database Klaim',[['No Klaim','Nama Peserta','Pemegang Polis','Start Kontrak','End Kontrak','Tgl Klaim','Jenis Klaim','Status Klaim'],['CLM001','Andi Pratama','PT Maju','2024-01-01','2024-12-31','2024-05-12','Rawat Inap','Paid'],['CLM002','Budi Santoso','PT Maju','2022-01-01','2022-12-31','2022-08-10','Rawat Jalan','Paid'],['CLM003','Citra D.','PT Sentosa','2024-06-01','2025-05-31','2024-09-18','Rawat Jalan','Paid'],['CLM004','Zaki Rahman','PT Lain','2024-01-01','2024-12-31','2024-02-02','Rawat Inap','Paid']]);
- renderSheets()};
+ mk('m','File_A.xlsx','Peserta 2024',[['Daftar Peserta KHT'],['Nama Peserta','Pemegang Polis','Start Date','End Date'],['Andi Pratama','PT Maju','2020-01-01','2025-12-31'],['Budi Santoso','PT Maju','2021-01-01','2022-12-31'],['Citra Dewi','PT Sentosa','2020-06-01','2026-05-31'],['Dewi Lestari','PT Sentosa','2022-01-01','2027-12-31']]);
+ mk('m','File_B.xlsx','Peserta 2025',[['Nama Peserta','Nama Pemegang Polis','Awal Kontrak','Akhir Kontrak'],['Eka Putri','PT Abadi','2023-01-01','2026-12-31'],['Fajar Nugroho','PT Abadi','2024-01-01','2025-12-31']]);
+ mk('c','Database_Klaim.xlsx','Klaim',[['No Klaim','Nama Peserta','Pemegang Polis','Start Kontrak','End Kontrak','Claim Date','Claim Type','Claim Status'],['CLM001','Andi Pratama','PT Maju','2020-01-01','2025-12-31','2023-05-12','Rawat Inap','Paid'],['CLM002','Budi Santoso','PT Maju','2023-01-01','2024-12-31','2024-02-10','Rawat Inap','Paid'],['CLM003','Citra D.','PT Sentosa','2020-06-01','2026-05-31','2025-03-18','Rawat Jalan','Paid'],['CLM004','Eka Putri','PT Abadi','2023-01-01','2026-12-31','2024-07-07','Rawat Inap','Approved'],['CLM005','Zaki Rahman','PT Lain','2022-01-01','2024-12-31','2024-02-02','Rawat Inap','Paid']]);
+ saveState();renderSheets();
+};
+
+// Muat data tersimpan secara otomatis saat halaman dibuka
+(async()=>{
+  const saved=await loadState();
+  if(saved&&(saved.m?.length||saved.c?.length)){
+    S.m=saved.m||[];S.c=saved.c||[];
+    renderSheets();
+    if(S.m.length&&S.c.length)run(false);
+  }else{
+    updateDbBadge();
+  }
+})();
 </script></body></html>
